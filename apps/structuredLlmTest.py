@@ -13,7 +13,9 @@ class ResponseStructure(BaseModel):
 
 local_llm = ChatOllama(model="llama3.2")
 
+llm_chunking = ChatOllama(model="llama3.2", streaming = True)
 structured_llm = local_llm.with_structured_output(ResponseStructure)
+
 
 st.title("🤖 AskBuddy - AI QnA Bot")
 
@@ -40,10 +42,17 @@ if query:
         else:
             history.append(AIMessage(content=msg["content"]))
 
-    res = local_llm.invoke(history) 
+    res = local_llm.invoke(history)
+     
+    question = "explain java in few lines"
+    response_llm_chunking = llm_chunking.stream(question)
+    for chunk in response_llm_chunking:
+        print(chunk.content, end="")
+    
+    print("\n")
     struc_res = structured_llm.invoke("give me a random person information")
     print(struc_res)
-    print(type(struc_res))
+    print(type(struc_res)) 
 
     # show and save AI response
     st.chat_message("assistant").markdown(res.content)
